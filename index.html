@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Altersvorsorge 2027 — встреча команды</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071430;--navy2:#0d2150;--gold:#e8b84a;--gold2:#ffd97a;--ink:#eaf0ff;--muted:#9fb0d6;--green:#4fd18b;--red:#ff7a7a;--card:rgba(255,255,255,.06);--line:rgba(232,184,74,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--navy);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+#bg{position:fixed;inset:0;z-index:0;background:radial-gradient(1200px 700px at 70% 20%,#16306e 0%,transparent 60%),radial-gradient(900px 600px at 10% 90%,#2a1d05 0%,transparent 60%),var(--navy)}
+#bg canvas{display:block}
+#viewport{position:fixed;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;perspective:2200px}
+#stage{width:1920px;height:1080px;flex:0 0 1920px;position:relative;transform-origin:center center;transform-style:preserve-3d}
+.slide{position:absolute;inset:0;padding:90px 120px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform-style:preserve-3d;backface-visibility:hidden;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .8s}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.slide.prev{transform:translateX(-30%) rotateY(55deg) translateZ(-400px);opacity:0}
+.slide.next{transform:translateX(30%) rotateY(-55deg) translateZ(-400px);opacity:0}
+h1{font-family:Unbounded;font-weight:900;font-size:96px;line-height:1.02;letter-spacing:-1px}
+h2{font-family:Unbounded;font-weight:700;font-size:62px;line-height:1.08;margin-bottom:34px}
+h3{font-family:Unbounded;font-weight:700;font-size:34px;margin-bottom:14px}
+.kicker{font-family:Unbounded;font-size:22px;letter-spacing:6px;text-transform:uppercase;color:var(--gold);margin-bottom:22px}
+.gold{color:var(--gold)}.green{color:var(--green)}.muted{color:var(--muted)}.red{color:var(--red)}
+p,li{font-size:30px;line-height:1.45}
+ul.clean{list-style:none}ul.clean li{padding-left:44px;position:relative;margin:12px 0}
+ul.clean li:before{content:"";position:absolute;left:0;top:15px;width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 0 18px rgba(232,184,74,.6)}
+.grid{display:grid;gap:30px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:36px;backdrop-filter:blur(8px);box-shadow:0 30px 60px rgba(0,0,0,.35);transform-style:preserve-3d;transition:transform .4s}
+.card.tilt:hover{transform:rotateX(6deg) rotateY(-8deg) translateZ(30px)}
+.card .big{font-family:Unbounded;font-weight:900;font-size:76px;color:var(--gold);line-height:1}
+.card .lbl{font-size:24px;color:var(--muted);margin-top:10px}
+.pill{display:inline-block;padding:8px 20px;border-radius:40px;background:rgba(232,184,74,.15);border:1px solid var(--line);color:var(--gold2);font-weight:800;font-size:22px;margin:4px 6px 4px 0}
+.formula{font-family:Unbounded;font-size:40px;padding:34px 40px;border-radius:24px;background:linear-gradient(135deg,rgba(232,184,74,.18),rgba(232,184,74,.04));border:1px solid var(--line);text-align:center;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:26px}
+th{font-family:Unbounded;font-weight:500;font-size:20px;color:var(--gold);text-align:left;padding:14px 16px;border-bottom:2px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:rgba(232,184,74,.08)}
+.note{position:absolute;left:120px;right:120px;bottom:44px;font-size:19px;color:var(--muted);line-height:1.4}
+.rv{opacity:0;transform:translateY(40px) rotateX(-25deg);transition:all .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* flip cards */
+.flip{perspective:1400px;height:470px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:28px;padding:40px;display:flex;flex-direction:column;justify-content:center;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.flip .front{background:linear-gradient(160deg,#173b8a,#0b1d48)}
+.flip .back{background:linear-gradient(160deg,#3d2d07,#1a1303);transform:rotateY(180deg)}
+.flip .big{font-family:Unbounded;font-weight:900;font-size:120px;color:var(--gold);line-height:1}
+.hint{font-size:20px;color:var(--muted);margin-top:18px}
+/* timeline */
+.tl{position:relative;margin-top:20px;padding-left:60px}
+.tl:before{content:"";position:absolute;left:18px;top:10px;bottom:10px;width:4px;background:linear-gradient(var(--gold),transparent)}
+.tl .it{position:relative;margin:0 0 20px}
+.tl .it:before{content:"";position:absolute;left:-52px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(232,184,74,.2),0 0 24px var(--gold)}
+.tl .d{font-family:Unbounded;font-weight:700;color:var(--gold);font-size:26px}
+.tl .t{font-size:26px}
+.tl .it.hot .d{color:var(--red)}.tl .it.hot:before{background:var(--red);box-shadow:0 0 0 6px rgba(255,122,122,.2),0 0 24px var(--red)}
+/* calculators */
+.calc{display:grid;grid-template-columns:640px 1fr;gap:40px;flex:1}
+.ctrl label{display:block;font-size:24px;color:var(--muted);margin:18px 0 8px}
+.ctrl .val{float:right;color:var(--gold2);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+.seg{display:flex;gap:10px;flex-wrap:wrap}
+.seg button{font:700 22px Manrope;padding:12px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--gold);color:#1b1300;border-color:var(--gold)}
+.out .row{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:28px}
+.out .row b{font-family:Unbounded;font-size:40px;color:var(--gold)}
+.out .row.total b{font-size:64px;color:var(--green)}
+.bars{display:flex;align-items:flex-end;gap:18px;height:250px;margin-top:20px}
+.bar{flex:1;background:linear-gradient(180deg,var(--gold2),#8a6514);border-radius:12px 12px 4px 4px;position:relative;transition:height .6s cubic-bezier(.2,.8,.2,1);min-height:4px;transform:perspective(600px) rotateX(8deg)}
+.bar span{position:absolute;top:-38px;left:0;right:0;text-align:center;font-weight:800;font-size:22px;color:var(--gold2)}
+.bar i{position:absolute;bottom:-36px;left:0;right:0;text-align:center;font-style:normal;font-size:18px;color:var(--muted)}
+/* coin 3d */
+.coin3d{width:260px;height:260px;position:relative;transform-style:preserve-3d;animation:spin 6s linear infinite;margin:0 auto}
+.coin3d div{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Unbounded;font-weight:900;font-size:90px;color:#4a3300;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0c14d 45%,#a77a14 100%);border:10px solid #c9971f;backface-visibility:hidden}
+.coin3d div.b{transform:rotateY(180deg)}
+@keyframes spin{to{transform:rotateY(360deg)}}
+/* ui */
+#hud{position:fixed;z-index:5;left:24px;bottom:18px;font:600 14px Manrope;color:var(--muted);opacity:.7}
+#prog{position:fixed;z-index:5;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s}
+#notes{position:fixed;z-index:6;right:20px;bottom:20px;width:560px;max-height:46vh;overflow:auto;background:rgba(5,12,30,.95);border:1px solid var(--line);border-radius:16px;padding:20px;font-size:17px;line-height:1.5;display:none}
+#notes.on{display:block}
+#ov{position:fixed;inset:0;z-index:7;background:rgba(4,10,25,.96);display:none;overflow:auto;padding:40px;grid-template-columns:repeat(4,1fr);gap:18px}
+#ov.on{display:grid}
+#ov div{border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;font-size:16px}
+#ov div:hover{background:rgba(232,184,74,.15)}
+.navbtn{position:fixed;z-index:5;bottom:14px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--gold);font-size:22px;cursor:pointer}
+#bp{right:76px}#bn{right:20px}
+.src{font-size:18px;color:var(--muted)}
+#tblZul,#tblShort{font-size:25px}#tblZul td,#tblZul th,#tblShort td,#tblShort th{padding:10px 12px;white-space:nowrap}#tblZul th,#tblShort th{font-size:17px}
+#tblCmp{font-size:24px}#tblCmp td,#tblCmp th{padding:7px 12px}#tblCmp th{font-size:17px}
+.zslide h2{font-size:52px;margin-bottom:24px}.zslide .card ul.clean li{font-size:24px;margin:6px 0}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="prog"></div>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide" data-n="Открытие: с 01.01.2027 рынок пенсий в Германии перезапускается. Riester уходит из Neugeschäft. Это самый большой повод для звонка клиентам за 20 лет. Сегодня: продукт, господдержка, Einheiten, примеры, план.">
+ <div style="flex:1;display:flex;align-items:center;gap:80px">
+  <div style="flex:1">
+   <div class="kicker rv">Deutsche Vermögensberatung · встреча команды · декабрь 2026</div>
+   <h1 class="rv">Altersvorsorge <span class="gold">2027</span></h1>
+   <p class="rv" style="font-size:40px;margin-top:30px;max-width:1050px">Новый <b class="gold">Altersvorsorge-Depot</b>, обновлённый <b class="gold">VASP</b> — и сколько на этом зарабатывает каждый из нас</p>
+   <div class="rv" style="margin-top:40px"><span class="pill">Господдержка до 540 € + 300 €/ребёнок</span><span class="pill">+5 ‰ Sonderprovision до 30.06.2027</span><span class="pill">VASP 22 ‰</span></div>
+  </div>
+  <div class="rv"><div class="coin3d"><div>€</div><div class="b">E</div></div></div>
+ </div>
+ <div class="note">Источник: VB-Welt, новость «Altersvorsorge 2027: Nutzen Sie jetzt die neuen Chancen» (10.12.2026) + страницы продуктов и «Provisionen nach Produkten». Внутренний материал команды.</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-n="Главная мысль: Riester в Neugeschäft больше нет. Новые продукты — Depot без гарантии и Konzept с 80/100 %. Каждый клиент с Riester и каждый, у кого его нет, — повод для встречи.">
+ <div class="kicker rv">Что меняется</div>
+ <h2 class="rv">01.01.2027 — <span class="gold">Riester заменяется</span> новыми продуктами</h2>
+ <div class="grid g3" style="margin-top:20px">
+  <div class="card tilt rv"><h3>Altersvorsorge-Depot No. 1</h3><p class="muted">Тариф <b class="gold">9AV</b></p><p>Без гарантии взносов — максимум шансов рынка капитала</p></div>
+  <div class="card tilt rv"><h3>Altersvorsorge-Konzept No. 1</h3><p class="muted">Тарифы <b class="gold">9AV80 / 9AV100</b></p><p>Гарантия 80 % или 100 % взносов к началу выплат</p></div>
+  <div class="card tilt rv"><h3>Riester (8RG)</h3><p class="muted">Старое Neugeschäft</p><p>Последние заявки — <b class="red">21.12.2026</b>, в 2027 не полисуется</p></div>
+ </div>
+ <ul class="clean rv" style="margin-top:40px">
+  <li>Переход между вариантами — <b>бесплатно</b></li>
+  <li>В 2026 — только расчёты; заявки уходят клиенту автоматически с начала 2027 (требование закона)</li>
+  <li>Новая цифровая заявка в <b>VP Digital</b> (с 11.12.2026)</li>
+ </ul>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-n="Пройдитесь по датам. Красные — горящие. До 21.12 ещё можно оформить Riester и старый VASP. Старый VASP можно полисовать и в 2027. Sonderprovision I — только полгода, это главный ускоритель.">
+ <div class="kicker rv">Календарь</div>
+ <h2 class="rv">Важные даты и сроки</h2>
+ <div class="grid g2">
+  <div class="tl">
+   <div class="it rv"><div class="d">11.12.2026</div><div class="t">Новые цифровые заявки VASP и AVD в VP Digital</div></div>
+   <div class="it rv"><div class="d">14.–17.12.2026</div><div class="t">LV-Roadshow «Deutschland macht Rente» (10 городов)</div></div>
+   <div class="it rv"><div class="d">18.12.2026</div><div class="t">Life on Air — онлайн 90 минут</div></div>
+   <div class="it hot rv"><div class="d">21.12.2026 · до ~21:00</div><div class="t">Последние заявки Riester 8RG и VASP по старому тарифу</div></div>
+   <div class="it hot rv"><div class="d">28.12.2026</div><div class="t">Полные Riester-заявки должны быть в KD без вопросов</div></div>
+  </div>
+  <div class="tl">
+   <div class="it rv"><div class="d">01.01.2027</div><div class="t">Старт AVD / AVK — новая господдержка</div></div>
+   <div class="it rv"><div class="d">01.01.–30.06.2027</div><div class="t"><b class="gold">AVD Sonderprovision I: +5 ‰</b> на новые договоры и повышения</div></div>
+   <div class="it rv"><div class="d">01.01.–31.12.2027</div><div class="t"><b class="gold">Sonderprovision II: 6 ‰</b> при переводе Riester 1RG–6RG в 9AVx</div></div>
+   <div class="it rv"><div class="d">до 30.06.2027</div><div class="t">Absicherung SP Plus и Start-Förderung 120 € (Mein Zukunftsplan) продлены</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-n="Кликайте по карточкам — они переворачиваются. Говорим клиенту: вы выбираете, сколько безопасности хотите. И можете потом бесплатно поменять.">
+ <div class="kicker rv">Продукт · фаза накопления</div>
+ <h2 class="rv">Для любого желания безопасности</h2>
+ <div class="grid g3">
+  <div class="flip rv" onclick="this.classList.toggle('on')"><div class="inner">
+   <div class="face front"><div class="big">0 %</div><h3 style="margin-top:20px">Depot No. 1 · 9AV</h3><div class="hint">нажмите ↻</div></div>
+   <div class="face back"><h3>Для ориентированных на доход</h3><p>Без гарантии взносов — 100 % в рынок капитала. Самый высокий потенциал.</p></div></div></div>
+  <div class="flip rv" onclick="this.classList.toggle('on')"><div class="inner">
+   <div class="face front"><div class="big">80 %</div><h3 style="margin-top:20px">Konzept No. 1 · 9AV80</h3><div class="hint">нажмите ↻</div></div>
+   <div class="face back"><h3>Баланс</h3><p>80 % взносов гарантировано к началу выплат, остальное работает на рынке.</p></div></div></div>
+  <div class="flip rv" onclick="this.classList.toggle('on')"><div class="inner">
+   <div class="face front"><div class="big">100 %</div><h3 style="margin-top:20px">Konzept No. 1 · 9AV100</h3><div class="hint">нажмите ↻</div></div>
+   <div class="face back"><h3>Для осторожных</h3><p>Все взносы гарантированы к началу выплат. Плюс господдержка.</p></div></div></div>
+ </div>
+ <p class="rv" style="margin-top:36px">Провизия у всех трёх одинаковая — <b class="gold">12,5 ‰</b>. Значит, советуем только по потребности клиента.</p>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-n="Фаза выплат — гибкость. 30 % капитала на руки в начале выплат и возможность взять деньги на собственное жильё ещё в фазе накопления — сильные аргументы против «Riester негибкий».">
+ <div class="kicker rv">Продукт · фаза выплат</div>
+ <h2 class="rv">Больше свободы на пенсии</h2>
+ <div class="grid g2">
+  <div class="card rv"><h3>3 формы выплат</h3><ul class="clean"><li>Пожизненная рента</li><li>Рента + шанс (пожизненная, близкая к рынку)</li><li>План выплат до <b class="gold">85 лет</b></li></ul></div>
+  <div class="card rv"><h3>Доступ к деньгам</h3><ul class="clean"><li>До <b class="gold">30 %</b> капитала единоразово к началу выплат</li><li>Капитал на <b>собственное жильё</b> ещё в фазе накопления</li><li>Бесплатная смена варианта гарантии</li></ul></div>
+ </div>
+ <div class="card rv" style="margin-top:30px"><h3>Sparzielabsicherung</h3><p>Отдельный VASP-договор с BUZ — <b class="gold">всего один вопрос о здоровье</b> (при определённых условиях). Цель накопления защищена при потере трудоспособности → это второй договор и вторые Einheiten.</p></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-n="Новая логика проста: первые 360 € в год — каждый евро получает 50 центов. Дальше до 1 800 € — 25 центов. Итог максимум 540 €. Дети: 1 € на 1 €, до 300 € на ребёнка. До 25 лет — разово 200 €. Минимум 10 € в месяц.">
+ <div class="kicker rv">Господдержка</div>
+ <h2 class="rv">Новая система: <span class="gold">пропорционально взносу</span></h2>
+ <div class="grid g4">
+  <div class="card tilt rv"><div class="big">50 ct</div><div class="lbl">на каждый € из первых <b>360 €</b> в год</div></div>
+  <div class="card tilt rv"><div class="big">25 ct</div><div class="lbl">на каждый € от 360 до <b>1 800 €</b> в год</div></div>
+  <div class="card tilt rv"><div class="big">300 €</div><div class="lbl">Kinderzulage: 1 € на 1 €, до 300 € на ребёнка в год</div></div>
+  <div class="card tilt rv"><div class="big">200 €</div><div class="lbl">разовый бонус для тех, кому меньше 25</div></div>
+ </div>
+ <div class="formula rv">180 € + 360 € = <span class="gold">до 540 € Grundzulage в год</span></div>
+ <p class="rv muted">Условие: минимум <b>10 € в месяц / 120 € в год</b>.</p>
+</section>
+
+<!-- 6b expanded -->
+<section class="slide zslide" data-n="Разберём на примерах. Две ступени: до 30 € в месяц государство добавляет половину, от 30 до 150 € — четверть. Выше 150 € доплата не растёт. Самый выгодный в процентах взнос — 30 €, самая большая доплата в евро — при 150 €. С детьми выходит ещё больше. Детскую надбавку для конкретного клиента сверяем в Fördervergleichsrechner.">
+ <div class="kicker rv">Господдержка · на примерах</div>
+ <h2 class="rv">Сколько <span class="gold">добавит государство</span> к взносу клиента</h2>
+ <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:36px">
+  <div>
+   <table class="rv" id="tblZul"></table>
+   <div class="card rv" style="margin-top:18px;padding:18px 26px"><p style="font-size:24px">💬 <b>Как сказать клиенту:</b> «До 30 € в месяц государство добавляет <b class="gold">половину</b>. До 150 € — ещё <b class="gold">четверть</b>. С детьми — ещё больше».</p></div>
+  </div>
+  <div>
+   <div class="card rv" style="padding:26px">
+    <h3>Две ступени</h3>
+    <div style="display:flex;align-items:flex-end;gap:16px;height:170px;margin:40px 0 44px">
+     <div class="bar" style="height:160px;flex:.35"><span>50 ct</span><i>0–360 €</i></div>
+     <div class="bar" style="height:80px;flex:1.4;background:linear-gradient(180deg,#ffe9a8,#b98a1e)"><span>25 ct</span><i>360–1 800 €</i></div>
+     <div class="bar" style="height:6px;flex:.5;background:#55607a"><span class="muted">0 ct</span><i>свыше</i></div>
+    </div>
+    <ul class="clean">
+     <li><b>до 30 €/мес</b> → +50 %, максимум 180 €/год</li>
+     <li><b>30–150 €/мес</b> → +25 % на эту часть, ещё до 360 €</li>
+     <li><b>свыше 150 €/мес</b> → доплата больше не растёт</li>
+    </ul>
+   </div>
+   <div class="grid g2 rv" style="margin-top:18px;gap:18px">
+    <div class="card" style="padding:20px 24px"><div class="big" style="font-size:46px">30 €</div><div class="lbl">лучший взнос в процентах (+50 %)</div></div>
+    <div class="card" style="padding:20px 24px"><div class="big" style="font-size:46px">150 €</div><div class="lbl">максимальная доплата в евро (540 €)</div></div>
+   </div>
+  </div>
+ </div>
+ <div class="note">По правилам VB-Welt (новая система поддержки с 01.01.2027). Механику детской надбавки при нескольких детях и малом взносе сверять в Fördervergleichsrechner. До 25 лет — дополнительно разово 200 €.</div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-n="Новая целевая группа! Самозанятые, врачи, юристы, архитекторы теперь тоже получают господдержку. Раньше Riester им был недоступен. Супруг без права — косвенно, до 175 €.">
+ <div class="kicker rv">Кто получает</div>
+ <h2 class="rv">Новые клиенты, которым раньше было <span class="gold">нельзя</span></h2>
+ <div class="grid g3">
+  <div class="card tilt rv"><h3>Работающие по найму</h3><p>Все, кто платит обязательные взносы в GRV — как раньше</p></div>
+  <div class="card tilt rv" style="border-color:var(--gold)"><h3 class="gold">НОВОЕ: Selbstständige</h3><p>Самозанятые, Freiberufler, члены Versorgungswerke (врачи, юристы, архитекторы)</p></div>
+  <div class="card tilt rv"><h3>Супруг(а)</h3><p>Косвенная поддержка через супруга с правом — <b class="gold">макс. 175 €</b> в год</p></div>
+ </div>
+ <div class="card rv" style="margin-top:30px"><h3>Bestandsschutz для Riester-клиентов</h3><p>Старый Riester можно: <span class="pill">оставить как есть</span><span class="pill">перевести на новую систему поддержки</span><span class="pill">перенести в новый продукт</span> → решаем с помощью <b>Fördervergleichsrechner</b>.</p></div>
+</section>
+
+<!-- 8 client calc -->
+<section class="slide" data-n="Живой калькулятор. Подвигайте ползунки вместе с командой. Пример: 150 € в месяц, 2 ребёнка — государство добавляет больше 1 000 € в год. Цифры — по правилам из VB-Welt, точный расчёт делаем в Fördervergleichsrechner.">
+ <div class="kicker">Выгода клиента</div>
+ <h2>Сколько добавит государство?</h2>
+ <div class="calc">
+  <div class="ctrl card">
+   <label>Взнос в месяц <span class="val" id="c_m_v"></span></label><input type="range" id="c_m" min="10" max="250" step="5" value="150">
+   <label>Дети с Kindergeld <span class="val" id="c_k_v"></span></label><input type="range" id="c_k" min="0" max="4" step="1" value="2">
+   <label>Возраст клиента <span class="val" id="c_a_v"></span></label><input type="range" id="c_a" min="18" max="60" step="1" value="30">
+   <label>Начало выплат</label><div class="seg" id="c_p"><button data-v="65">65</button><button data-v="67" class="on">67</button></div>
+  </div>
+  <div class="out card">
+   <div class="row"><span>Свой взнос в год</span><b id="c_own"></b></div>
+   <div class="row"><span>Grundzulage в год</span><b id="c_gz"></b></div>
+   <div class="row"><span>Kinderzulage в год</span><b id="c_kz"></b></div>
+   <div class="row"><span>Бонус до 25 лет (разово)</span><b id="c_bb"></b></div>
+   <div class="row total"><span>Добавка государства</span><b id="c_pct"></b></div>
+   <div class="row"><span>Сумма поддержки за весь срок*</span><b id="c_life"></b></div>
+  </div>
+ </div>
+ <div class="note">* без учёта доходности и без детской надбавки после окончания Kindergeld (упрощённо: детская надбавка учтена на весь срок). Налоговые эффекты не показаны. Окончательно — Fördervergleichsrechner.</div>
+</section>
+
+<!-- 9 E formula -->
+<section class="slide" data-n="Теперь самое интересное для нас. Einheit — это Grundprovision в евро, делённая на 10. Grundprovision = Bewertungssumme × ставка в промилле. Bewertungssumme = годовой взнос × срок уплаты, максимум 40 лет и не дольше 75-летия.">
+ <div class="kicker rv">Как считаются Einheiten</div>
+ <h2 class="rv">Формула — <span class="gold">одна для всех</span></h2>
+ <div class="formula rv">Bewertungssumme = взнос/мес × 12 × годы уплаты</div>
+ <div class="formula rv">Grundprovision € = Bewertungssumme × ставка ‰</div>
+ <div class="formula rv"><span class="gold">Einheiten = Grundprovision € ÷ 10</span></div>
+ <ul class="clean rv">
+  <li>Учитываются максимум <b>первые 40 лет</b> и не дольше <b>75-летия</b> клиента (Hinweis 55)</li>
+  <li>Ваш доход = <b>Einheiten × € за Einheit вашей ступени</b></li>
+ </ul>
+</section>
+
+<!-- 10 rates -->
+<section class="slide" data-n="Ставки. AVD во всех трёх вариантах 12,5 промилле. Первые полгода 2027 — плюс 5 промилле, итого 17,5. Перевод старого Riester 1RG–6RG — плюс 6 промилле на остаток. VASP — 22 промилле, почти вдвое выше AVD.">
+ <div class="kicker rv">Ставки провизии</div>
+ <h2 class="rv">Сколько промилле даёт каждый продукт</h2>
+ <table class="rv">
+  <tr><th>Продукт / тариф</th><th>Ключ</th><th class="num">Grundprovision</th><th>Период</th></tr>
+  <tr><td>Altersvorsorge-Depot No. 1 · 9AV</td><td>20/346</td><td class="num gold"><b>12,5 ‰</b></td><td>постоянно</td></tr>
+  <tr><td>Altersvorsorge-Konzept No. 1 · 9AV80</td><td>20/347</td><td class="num gold"><b>12,5 ‰</b></td><td>постоянно</td></tr>
+  <tr><td>Altersvorsorge-Konzept No. 1 · 9AV100</td><td>20/348</td><td class="num gold"><b>12,5 ‰</b></td><td>постоянно</td></tr>
+  <tr class="hl"><td>+ befristete AVD Sonderprovision I</td><td>все 9AVx</td><td class="num green"><b>+5,0 ‰</b></td><td>полисы 01.01.–30.06.2027, без внутренних переводов</td></tr>
+  <tr class="hl"><td>Перевод Riester 1RG–6RG → 9AVx (Sonderprovision II)</td><td>20/352</td><td class="num green"><b>6 ‰</b></td><td>на остаток Bewertungssumme, 01.01.–31.12.2027</td></tr>
+  <tr><td><b>Vermögensaufbauplan VA(27)</b> — новый VASP</td><td>20/321</td><td class="num gold"><b>22 ‰</b></td><td>постоянно; Zusatzversicherungen — отдельно</td></tr>
+ </table>
+ <div class="note">При переводе Riester: в пределах старого взноса — ставка старого тарифа на остаток Bewertungssumme; на прибавку взноса — ставка 9AVx (Hinweis 100, 103).</div>
+</section>
+
+<!-- 11 reductions -->
+<section class="slide" data-n="Важно для пожилых клиентов: короткий срок режет Einheiten. Для AVD ниже 20 лет до начала гарантии — снижение, 5 лет и меньше — ноль. Для VASP ниже 12 лет минус 1/7 за каждый год.">
+ <div class="kicker rv">Правила · короткие сроки</div>
+ <h2 class="rv">Когда Einheiten <span class="red">уменьшаются</span></h2>
+ <div class="grid g2">
+  <div class="card rv"><h3 class="gold">AVD 9AVx (Hinweis 56)</h3><ul class="clean"><li>≥ 20 лет до Garantiezeitpunkt → <b>100 %</b></li><li>20 → 12 лет: линейно до <b>68,4 %</b></li><li>12 → 5 лет: линейно до <b>0 %</b></li><li>≤ 5 лет → <b class="red">провизии нет</b></li></ul></div>
+  <div class="card rv"><h3 class="gold">VASP VA(27) (Hinweis 7)</h3><ul class="clean"><li>≥ 12 лет → <b>100 %</b></li><li>&lt; 12 лет: <b>−1/7</b> за каждый недостающий год</li><li>≤ 5 лет → <b class="red">провизии нет</b></li><li>То же для динамики</li></ul></div>
+ </div>
+ <div class="bars rv" id="redbars" style="margin-top:60px"></div>
+</section>
+
+<!-- 12b expanded -->
+<section class="slide zslide" data-n="Разберём на примерах. Взнос 100 € в месяц, выплаты с 67. До 47 лет клиент даёт полные Einheiten. С 48 до 55 — небольшое сокращение, старше 55 — резкое, с 62 — ноль. Справа сравнение: при одном сроке VASP режется меньше, чем AVD, и ставка почти вдвое выше. Важно: сокращение касается только наших Einheiten, господдержка клиента не меняется. Срок выбираем по потребности клиента, а не ради провизии.">
+ <div class="kicker rv">Правила · короткие сроки на примерах</div>
+ <h2 class="rv">Возраст клиента = <span class="gold">ваши Einheiten</span></h2>
+ <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:36px">
+  <div>
+   <table class="rv" id="tblShort"></table>
+   <p class="rv muted" style="font-size:20px;margin-top:10px">Взнос 100 €/мес, выплаты с 67. «Без сокращения» — если бы засчитывалось 100 %.</p>
+   <div class="grid g3 rv" style="margin-top:18px;gap:16px">
+    <div class="card" style="padding:18px 22px"><div class="big" style="font-size:42px">до 47</div><div class="lbl">полные Einheiten (≥ 20 лет)</div></div>
+    <div class="card" style="padding:18px 22px"><div class="big" style="font-size:42px">48–55</div><div class="lbl">мягкое сокращение (до 68 %)</div></div>
+    <div class="card" style="padding:18px 22px"><div class="big red" style="font-size:42px">62+</div><div class="lbl">провизии нет (≤ 5 лет)</div></div>
+   </div>
+  </div>
+  <div>
+   <div class="card rv" style="padding:24px 28px">
+    <h3>AVD против VASP при одном сроке</h3>
+    <table id="tblCmp"></table>
+   </div>
+   <div class="card rv" style="margin-top:18px;padding:20px 26px">
+    <ul class="clean">
+     <li>Господдержка клиента <b>не меняется</b> — режутся только наши Einheiten</li>
+     <li>Клиентам 55+ VASP выгоднее: режется позже, ставка <b class="gold">22 ‰</b></li>
+     <li>Срок — <b>по потребности клиента</b>, не ради провизии</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 AVD examples -->
+<section class="slide" data-n="Примеры по AVD. Начало выплат 67. Смотрите разницу между обычной ставкой и периодом Sonderprovision — +40 % Einheiten. Именно поэтому первые 6 месяцев 2027 — наш спринт.">
+ <div class="kicker rv">Примеры · Altersvorsorge-Depot</div>
+ <h2 class="rv">Сколько Einheiten за один договор</h2>
+ <table class="rv" id="tblAVD"></table>
+ <div class="note">Расчёт: взнос × 12 × годы до 67 (макс. 40 лет / до 75-летия) × ставка ÷ 10, с сокращением по Hinweis 56. € — при ставке ступени (см. следующий слайд). Ориентир, не обещание: точные Einheiten — в Abrechnung.</div>
+</section>
+
+<!-- 13 VB calc -->
+<section class="slide" data-n="Калькулятор для нас. Выберите продукт, возраст, взнос, ступень. Покажите новичкам: один AVD на 150 € у 30-летнего в первой половине 2027 — это больше 100 Einheiten.">
+ <div class="kicker">Выгода Vermögensberater</div>
+ <h2>Мой калькулятор Einheiten</h2>
+ <div class="calc">
+  <div class="ctrl card">
+   <label>Продукт</label><div class="seg" id="v_p"><button data-v="avd" class="on">AVD 12,5 ‰</button><button data-v="avds">AVD + SP I 17,5 ‰</button><button data-v="vasp">VASP 22 ‰</button></div>
+   <label>Возраст клиента <span class="val" id="v_a_v"></span></label><input type="range" id="v_a" min="18" max="62" value="30">
+   <label>Взнос в месяц <span class="val" id="v_m_v"></span></label><input type="range" id="v_m" min="10" max="400" step="5" value="150">
+   <label>Моя ступень</label><div class="seg" id="v_s"></div>
+  </div>
+  <div class="out card">
+   <div class="row"><span>Годы уплаты (до 67, макс. 40)</span><b id="v_y"></b></div>
+   <div class="row"><span>Bewertungssumme</span><b id="v_bs"></b></div>
+   <div class="row"><span>Grundprovision</span><b id="v_gp"></b></div>
+   <div class="row"><span>Einheiten</span><b id="v_e"></b></div>
+   <div class="row total"><span>Мой доход с договора</span><b id="v_eur"></b></div>
+   <div class="row"><span>10 таких договоров</span><b id="v_10"></b></div>
+  </div>
+ </div>
+ <div class="note">€ за Einheit по ступеням: VM01 1 € · VM02 2 € · VM03 3 € · VBAK 6 € (+2 € Erfolgsprovision при ≥100 E, первые 12 мес.) · AL 9 € · RGS 10 € · GS 11 € · HGS 12 € — по «Leistung lohnt sich 2026» и Vergütungsrechner. Проверяйте по своему договору.</div>
+</section>
+
+<!-- 14 VASP -->
+<section class="slide" data-n="Новый VASP: бонус клиенту 15 % при трёх из четырёх защит, внутри — фонд DWS Vermögensbildungsfonds I, ниже стоимость фондов, новый план выплат, дети автоматически застрахованы от тяжёлых болезней на 5 000 €. И теперь можно брать компоненты по отдельности.">
+ <div class="kicker rv">Новый VASP</div>
+ <h2 class="rv">Из традиции — в <span class="gold">инновацию</span></h2>
+ <div class="grid g3">
+  <div class="card tilt rv"><div class="big">15 %</div><div class="lbl">Kundenbonus при ≥ 3 из 4 защитных компонентов (было 10 %)</div></div>
+  <div class="card tilt rv"><div class="big">5</div><div class="lbl">модулей: накопление, трудоспособность, тяжёлые болезни, Hinterbliebene, Pflegeoption</div></div>
+  <div class="card tilt rv"><div class="big">5 000 €</div><div class="lbl">дети автоматически застрахованы при тяжёлой болезни</div></div>
+ </div>
+ <div class="grid g2" style="margin-top:30px">
+  <ul class="clean rv"><li>Фонд внутри VASP: <b class="gold">DWS Vermögensbildungsfonds I</b></li><li>Ниже стоимость фондов → лучше итог</li><li>4 формы выплат: пожизненная, срочная, доходная рента, план выплат до 85</li><li>Физическое золото с выдачей (50-г слитки)</li></ul>
+  <ul class="clean rv"><li>Накопление, трудоспособность, Hinterbliebene — <b>можно отдельно</b></li><li>BU: гибкая Starter-фаза, опция пересмотра взноса при смене профессии</li><li>Dienstunfähigkeit всегда включена</li></ul>
+ </div>
+</section>
+
+<!-- 15 VASP examples -->
+<section class="slide" data-n="VASP даёт 22 промилле — почти вдвое больше, чем AVD. Зашита BU оплачивается дополнительно. Идеальная связка: AVD для господдержки плюс VASP для защиты.">
+ <div class="kicker rv">Примеры · VASP VA(27)</div>
+ <h2 class="rv">Einheiten по VASP (только основной договор)</h2>
+ <table class="rv" id="tblVASP"></table>
+ <div class="note">Zusatzversicherungen (BU, Grundfähigkeit и др.) начисляются дополнительно (Hinweis 9) — здесь не учтены. Старые VASP-заявки ещё можно оформить до 21.12.2026 и полисовать в 2027.</div>
+</section>
+
+<!-- 16 package -->
+<section class="slide" data-n="Пакет — наша стандартная рекомендация. AVD 150 для господдержки и VASP 100 с защитой. Клиент получает 540 € от государства плюс защиту, мы — две Einheiten-базы.">
+ <div class="kicker rv">Пакет «Rente 2027»</div>
+ <h2 class="rv">Один клиент — <span class="gold">два договора</span></h2>
+ <div class="grid g3" id="pkg"></div>
+ <div class="formula rv" id="pkgTotal"></div>
+ <p class="rv muted">Клиент 30 лет, выплаты с 67. AVD 150 €/мес (максимум господдержки 1 800 €/год) + VASP 100 €/мес. Защита BU сверху — ещё Einheiten.</p>
+</section>
+
+<!-- 17 team -->
+<section class="slide" data-n="Командный эффект. Если 5 партнёров на ступени AL сделают по 10 AVD-договоров в период Sonderprovision, руководитель GS получает разницу 2 € на каждую их Einheit плюс Förderprovision. Формулы — по Vergütungsrechner.">
+ <div class="kicker rv">Команда</div>
+ <h2 class="rv">Сколько приносит <span class="gold">команда</span></h2>
+ <div class="calc">
+  <div class="ctrl card">
+   <label>Партнёров в команде <span class="val" id="t_n_v"></span></label><input type="range" id="t_n" min="1" max="20" value="5">
+   <label>AVD-договоров на партнёра (H1 2027) <span class="val" id="t_d_v"></span></label><input type="range" id="t_d" min="1" max="40" value="10">
+   <label>Средний договор, Einheiten <span class="val" id="t_e_v"></span></label><input type="range" id="t_e" min="20" max="130" value="85">
+   <p class="hint">85 E ≈ 30 лет, 120 €/мес, с Sonderprovision I</p>
+  </div>
+  <div class="out card">
+   <div class="row"><span>Einheiten команды</span><b id="t_tot"></b></div>
+   <div class="row"><span>Каждый партнёр AL (9 €/E)</span><b id="t_p"></b></div>
+   <div class="row"><span>Differenzprovision GS (11−9 = 2 €/E)</span><b id="t_diff"></b></div>
+   <div class="row"><span>Förderprovision (0,45 €/E)</span><b id="t_f"></b></div>
+   <div class="row total"><span>Руководитель с команды</span><b id="t_lead"></b></div>
+  </div>
+ </div>
+ <div class="note">Модель по Vergütungsrechner: Differenzprovision = (моя ставка − ставка партнёра) × его E; Förderprovision 0,45 €/E группы; Ausbilder-Bonus 4 €/E для новых AL (36 мес.) не включён. Пример, не прогноз.</div>
+</section>
+
+<!-- 18 more -->
+<section class="slide" data-n="Дополнительные поводы для встреч: детский Frühstart-Depot, Bausparen Badenia с господдержкой, SP Plus для существующих клиентов и 120 € на Mein Zukunftsplan.">
+ <div class="kicker rv">Ещё возможности</div>
+ <h2 class="rv">Каждый продукт — повод для звонка</h2>
+ <div class="grid g2">
+  <div class="card tilt rv"><h3>Generali Frühstart-Depot</h3><p>Планируемая Frühstart-Rente: дети <b>2020 г.р. и младше</b>, с 6 до 18 лет — <b class="gold">10 €/мес</b> от государства. Тема для каждой семьи.</p></div>
+  <div class="card tilt rv"><h3>Badenia Altersvorsorge Bausparen</h3><p>Bausparen + новая господдержка: своё жильё и энергетическая модернизация.</p></div>
+  <div class="card tilt rv"><h3>Absicherung SP Plus · до 30.06.2027</h3><p>Повысить защиту трудоспособности до <b class="gold">250 €</b> с упрощённой проверкой здоровья + Todesfall / Pflegeoption.</p></div>
+  <div class="card tilt rv"><h3>Start-Förderung · до 30.06.2027</h3><p><b class="gold">120 €</b> единоразово на новый «Mein Zukunftsplan».</p></div>
+ </div>
+</section>
+
+<!-- 19 rules -->
+<section class="slide" data-n="Правила, которые надо знать каждому, чтобы не было сюрпризов: ответственность 60 месяцев, провизия только после оплаты, коллективные тарифы режут сумму, сторно ухудшает EQF.">
+ <div class="kicker rv">Правила игры</div>
+ <h2 class="rv">Чтобы Einheiten <span class="gold">остались</span> вашими</h2>
+ <div class="grid g2">
+  <ul class="clean rv">
+   <li><b>Haftungszeit 60 месяцев</b> — при сторно провизия возвращается (Hinweis 31)</li>
+   <li>Право на провизию — с <b>первого списания</b> взноса (Hinweis 19)</li>
+   <li>Собственные заявки — только после оплаты <b>1-го годового взноса</b> (Hinweis 65)</li>
+  </ul>
+  <ul class="clean rv">
+   <li>Коллективные тарифы: учитывается 80 / 70 / 50 / 35 / 20 % суммы (Hinweis 66)</li>
+   <li>Sonderzahlungen — как Einmalbeitrag, один раз (Hinweis 33)</li>
+   <li>Сторно снижает <b>EQF</b> = Abgang × 100 ÷ Zugang → влияет на карьеру</li>
+  </ul>
+ </div>
+ <div class="card rv" style="margin-top:34px"><p>Вывод: <b class="gold">качественная консультация &gt; количество</b>. Посчитать в Fördervergleichsrechner, подобрать гарантию, защитить цель через VASP.</p></div>
+</section>
+
+<!-- 20 plan -->
+<section class="slide" data-n="План. До 21.12 — последние Riester и старые VASP. Январь — все Riester-клиенты на Fördervergleich. До 30.06 — спринт Sonderprovision. Каждый называет свою цель вслух.">
+ <div class="kicker rv">План команды</div>
+ <h2 class="rv">Спринт до <span class="gold">30.06.2027</span></h2>
+ <div class="grid g4">
+  <div class="card tilt rv"><div class="big" style="font-size:54px">до 21.12</div><p>Закрыть последние Riester 8RG и VASP по старому тарифу. Пройти Roadshow / Life on Air.</p></div>
+  <div class="card tilt rv"><div class="big" style="font-size:54px">январь</div><p>Список всех Riester-клиентов → Fördervergleichsrechner → перевод (SP II 6 ‰).</p></div>
+  <div class="card tilt rv"><div class="big" style="font-size:54px">янв–июнь</div><p>Новые клиенты: самозанятые, семьи с детьми, молодёжь до 25. AVD + VASP пакетом.</p></div>
+  <div class="card tilt rv"><div class="big" style="font-size:54px">каждую неделю</div><p>Отчёт команды: встречи, договоры, Einheiten. Цель на H1 — назвать сегодня.</p></div>
+ </div>
+ <div class="formula rv">Моя цель на H1 2027: ____ договоров · ____ Einheiten</div>
+</section>
+
+<!-- 21 -->
+<section class="slide" data-n="Финал. Вопросы. Материалы: VB-Welt → Beratungswelt → Altersvorsorge 2027, Marketingportal, Blink.it-курсы по цифровой заявке.">
+ <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+  <div class="rv"><div class="coin3d" style="width:200px;height:200px"><div style="font-size:70px">€</div><div class="b" style="font-size:70px">E</div></div></div>
+  <h1 class="rv" style="margin-top:50px">Германия делает ренту.<br><span class="gold">Мы делаем это первыми.</span></h1>
+  <p class="rv muted" style="margin-top:30px">Материалы: VB-Welt → Beratungswelt → «Altersvorsorge 2027» · Marketingportal · Blink.it · VP Digital</p>
+  <p class="rv" style="margin-top:20px">Oleksandr Kovalchuk · Deutsche Vermögensberatung · Direktion 753</p>
+ </div>
+</section>
+
+</div></div>
+
+<div id="hud">← → листать · F полный экран · N заметки · O обзор</div>
+<button class="navbtn" id="bp">‹</button><button class="navbtn" id="bn">›</button>
+<div id="notes"></div>
+<div id="ov"></div>
+
+<script>
+// ===== data / math =====
+const STAGES=[["VM01",1],["VM02",2],["VM03",3],["VBAK",6],["AL",9],["RGS",10],["GS",11],["HGS",12]];
+const fmt=(n,d=0)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=(n,d=0)=>fmt(n,d)+' €';
+function years(age,payout=67){return Math.max(0,Math.min(payout-age,40,75-age));}
+function redAVD(y){if(y<=5)return 0;if(y>=20)return 1;if(y>=12)return .684+(y-12)*(.316/8);return (y-5)*(.684/7);}
+function redVASP(y){if(y<=5)return 0;if(y>=12)return 1;return 1-(12-y)/7;}
+function calcE(prod,age,m,payout=67){const y=years(age,payout);const bs=m*12*y;const f=prod==='vasp'?redVASP(y):redAVD(y);const rate=prod==='vasp'?.022:prod==='avds'?.0175:.0125;const gp=bs*f*rate;return{y,bs,f,rate,gp,e:gp/10};}
+function zul(m,kids,age){const a=m*12;if(a<120)return{gz:0,kz:0,bb:0,a};const gz=.5*Math.min(a,360)+.25*Math.max(0,Math.min(a,1800)-360);const kz=kids*Math.min(a,300);return{gz,kz,bb:age<25?200:0,a};}
+
+// ===== tables =====
+(function(){
+ const ex=[[25,150],[30,100],[30,150],[40,150],[50,100],[55,50]];
+ let h='<tr><th>Клиент</th><th class="num">Взнос</th><th class="num">Лет</th><th class="num">E · 12,5 ‰</th><th class="num">E · 17,5 ‰ (H1 2027)</th><th class="num">€ AL (9 €/E)</th><th class="num">€ AL c SP I</th></tr>';
+ ex.forEach(([a,m])=>{const n=calcE('avd',a,m),s=calcE('avds',a,m);h+=`<tr${a==30&&m==150?' class="hl"':''}><td>${a} лет</td><td class="num">${m} €/мес</td><td class="num">${n.y}${n.f<1?' <span class="red">('+fmt(n.f*100,1)+' %)</span>':''}</td><td class="num gold"><b>${fmt(n.e,1)}</b></td><td class="num green"><b>${fmt(s.e,1)}</b></td><td class="num">${eur(n.e*9)}</td><td class="num green">${eur(s.e*9)}</td></tr>`;});
+ document.getElementById('tblAVD').innerHTML=h;
+ const vx=[[25,50],[30,100],[35,150],[45,100],[57,100]];
+ let v='<tr><th>Клиент</th><th class="num">Взнос</th><th class="num">Лет</th><th class="num">Bewertungssumme</th><th class="num">Einheiten · 22 ‰</th><th class="num">€ VBAK</th><th class="num">€ AL</th><th class="num">€ GS</th></tr>';
+ vx.forEach(([a,m])=>{const r=calcE('vasp',a,m);v+=`<tr${a==30?' class="hl"':''}><td>${a} лет</td><td class="num">${m} €/мес</td><td class="num">${r.y}${r.f<1?' <span class="red">('+fmt(r.f*100,0)+' %)</span>':''}</td><td class="num">${eur(r.bs)}</td><td class="num gold"><b>${fmt(r.e,1)}</b></td><td class="num">${eur(r.e*6)}</td><td class="num">${eur(r.e*9)}</td><td class="num">${eur(r.e*11)}</td></tr>`;});
+ document.getElementById('tblVASP').innerHTML=v;
+ // Zulage examples
+ const zx=[[10,0],[30,0],[50,0],[100,0],[150,0],[200,0],[150,1],[150,2]];
+ let zh='<tr><th>Взнос</th><th class="num">Своё в год</th><th class="num">Grundzulage</th><th class="num">Kinderzulage</th><th class="num">Всего от гос.</th><th class="num">Добавка</th></tr>';
+ zx.forEach(([m,k])=>{const z=zul(m,k,30),t=z.gz+z.kz;zh+=`<tr${(m==150&&k==0)||(m==30&&k==0)?' class="hl"':''}><td><b>${m} €/мес</b>${k?' <span class="gold" style="font-size:20px">+'+k+' реб.</span>':''}</td><td class="num">${eur(z.a)}</td><td class="num gold">${eur(z.gz)}</td><td class="num">${z.kz?eur(z.kz):'—'}</td><td class="num"><b>${eur(t)}</b></td><td class="num green"><b>+${fmt(t/z.a*100,0)} %</b></td></tr>`;});
+ document.getElementById('tblZul').innerHTML=zh;
+ // short-term examples
+ const sx=[[30,'avd'],[45,'avd'],[50,'avd'],[55,'avd'],[58,'avd'],[62,'avd'],[57,'vasp'],[60,'vasp']];
+ let sh='<tr><th>Клиент</th><th>Продукт</th><th class="num">Лет</th><th class="num">Засчит.</th><th class="num">Einheiten</th><th class="num">Без сокращ.</th><th class="num">€ AL</th></tr>';
+ sx.forEach(([a,p])=>{const r=calcE(p,a,100),full=r.bs*r.rate/10;sh+=`<tr${p=='vasp'?' class="hl"':''}><td><b>${a} лет</b></td><td>${p=='vasp'?'VASP':'AVD'}</td><td class="num">${r.y}</td><td class="num ${r.f<1?'red':'green'}">${fmt(r.f*100,0)} %</td><td class="num gold"><b>${fmt(r.e,1)}</b></td><td class="num muted">${fmt(full,1)}</td><td class="num">${eur(r.e*9)}</td></tr>`;});
+ document.getElementById('tblShort').innerHTML=sh;
+ let ch='<tr><th>Лет</th><th class="num">AVD</th><th class="num">VASP</th></tr>';
+ [20,15,12,10,8,6,5].forEach(y=>{const a=redAVD(y),v=redVASP(y);ch+=`<tr><td>${y}${y==20?'+':''}</td><td class="num ${a<1?(a==0?'red':''):'green'}">${fmt(a*100,0)} %</td><td class="num ${v<1?(v==0?'red':''):'green'}"><b>${fmt(v*100,0)} %</b></td></tr>`;});
+ document.getElementById('tblCmp').innerHTML=ch;
+ // package
+ const A=calcE('avds',30,150),B=calcE('vasp',30,100),z=zul(150,0,30);
+ document.getElementById('pkg').innerHTML=`<div class="card tilt rv"><h3>AVD 150 €</h3><div class="big">${fmt(A.e,0)} E</div><div class="lbl">с Sonderprovision I (17,5 ‰)</div></div><div class="card tilt rv"><h3>VASP 100 €</h3><div class="big">${fmt(B.e,0)} E</div><div class="lbl">22 ‰, без BU-допов</div></div><div class="card tilt rv"><h3>Клиенту</h3><div class="big">${eur(z.gz)}</div><div class="lbl">Grundzulage в год + защита цели</div></div>`;
+ const T=A.e+B.e;
+ document.getElementById('pkgTotal').innerHTML=`Итого <span class="gold">${fmt(T,0)} E</span> → VBAK ${eur(T*6)} · AL ${eur(T*9)} · GS ${eur(T*11)}`;
+ // reduction bars
+ const rb=document.getElementById('redbars');[4,5,8,10,12,15,18,20,25].forEach(y=>{const f=redAVD(y);rb.innerHTML+=`<div class="bar" style="height:${Math.max(2,f*220)}px"><span>${fmt(f*100,0)}%</span><i>${y} л.</i></div>`;});
+})();
+
+// ===== calculators =====
+function seg(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb&&cb();});return()=>el.querySelector('.on').dataset.v;}
+const $=id=>document.getElementById(id);
+const cP=seg('c_p',clientCalc);
+function clientCalc(){const m=+$('c_m').value,k=+$('c_k').value,a=+$('c_a').value,p=+cP();$('c_m_v').textContent=m+' €';$('c_k_v').textContent=k;$('c_a_v').textContent=a+' лет';
+ const z=zul(m,k,a),y=years(a,p);$('c_own').textContent=eur(z.a);$('c_gz').textContent=eur(z.gz);$('c_kz').textContent=eur(z.kz);$('c_bb').textContent=eur(z.bb);
+ const pct=z.a?(z.gz+z.kz)/z.a*100:0;$('c_pct').textContent='+'+fmt(pct,0)+' %';$('c_life').textContent=eur((z.gz+z.kz)*y+z.bb);}
+['c_m','c_k','c_a'].forEach(i=>$(i).addEventListener('input',clientCalc));clientCalc();
+$('v_s').innerHTML=STAGES.map(([n,r])=>`<button data-v="${r}"${n=='AL'?' class="on"':''}>${n}</button>`).join('');
+const vP=seg('v_p',vbCalc),vS=seg('v_s',vbCalc);
+function vbCalc(){const a=+$('v_a').value,m=+$('v_m').value,r=calcE(vP(),a,m),s=+vS();$('v_a_v').textContent=a+' лет';$('v_m_v').textContent=m+' €';
+ $('v_y').textContent=r.y+(r.f<1?' ('+fmt(r.f*100,0)+' %)':'');$('v_bs').textContent=eur(r.bs);$('v_gp').textContent=eur(r.gp*1,2);$('v_e').textContent=fmt(r.e,1);$('v_eur').textContent=eur(r.e*s);$('v_10').textContent=eur(r.e*s*10);}
+['v_a','v_m'].forEach(i=>$(i).addEventListener('input',vbCalc));vbCalc();
+function teamCalc(){const n=+$('t_n').value,d=+$('t_d').value,e=+$('t_e').value;$('t_n_v').textContent=n;$('t_d_v').textContent=d;$('t_e_v').textContent=e;
+ const tot=n*d*e;$('t_tot').textContent=fmt(tot);$('t_p').textContent=eur(d*e*9);$('t_diff').textContent=eur(tot*2);$('t_f').textContent=eur(tot*.45);$('t_lead').textContent=eur(tot*2.45);}
+['t_n','t_d','t_e'].forEach(i=>$(i).addEventListener('input',teamCalc));teamCalc();
+
+// ===== deck =====
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+function go(n){n=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>{s.classList.remove('active','prev','next');if(i<n)s.classList.add('prev');else if(i>n)s.classList.add('next');});
+ const s=slides[n];s.classList.add('active');s.querySelectorAll('.rv').forEach(e=>e.classList.remove('in'));
+ s.querySelectorAll('.rv').forEach((e,i)=>setTimeout(()=>e.classList.add('in'),250+i*110));
+ cur=n;document.getElementById('prog').style.width=((n+1)/slides.length*100)+'%';document.getElementById('notes').textContent=(n+1)+'/'+slides.length+' · '+(s.dataset.n||'');
+ window.__scene&&window.__scene(n);location.hash=n+1;}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key))go(cur-1);else if(e.key=='Home')go(0);else if(e.key=='End')go(slides.length-1);
+ else if(e.key.toLowerCase()=='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+ else if(e.key.toLowerCase()=='n')document.getElementById('notes').classList.toggle('on');
+ else if(e.key.toLowerCase()=='o')document.getElementById('ov').classList.toggle('on');});
+$('bp').onclick=()=>go(cur-1);$('bn').onclick=()=>go(cur+1);
+const ov=document.getElementById('ov');slides.forEach((s,i)=>{const d=document.createElement('div');const t=s.querySelector('h1,h2');d.innerHTML='<b class="gold">'+(i+1)+'</b> '+(t?t.textContent:'');d.onclick=()=>{ov.classList.remove('on');go(i)};ov.appendChild(d);});
+window.deck={go};go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+
+<!-- 3D background: gold coins (Three.js), fallback = CSS gradient -->
+<script type="module">
+try{
+ const THREE=await Promise.race([import('https://unpkg.com/three@0.160.0/build/three.module.js'),new Promise((_,r)=>setTimeout(()=>r('timeout'),4000))]);
+ const bg=document.getElementById('bg');const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);bg.appendChild(R.domElement);
+ const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);cam.position.set(0,0,30);
+ scene.add(new THREE.AmbientLight(0xffffff,.45));const L=new THREE.DirectionalLight(0xfff1c8,2.2);L.position.set(10,15,20);scene.add(L);const L2=new THREE.PointLight(0x4f7dff,60,80);L2.position.set(-15,-8,10);scene.add(L2);
+ const geo=new THREE.CylinderGeometry(1,1,.16,48);const mat=new THREE.MeshStandardMaterial({color:0xe8b84a,metalness:.95,roughness:.28});
+ const coins=[];for(let i=0;i<70;i++){const c=new THREE.Mesh(geo,mat);c.position.set((Math.random()-.5)*70,(Math.random()-.5)*40,-Math.random()*45-2);c.rotation.set(Math.random()*6,Math.random()*6,0);c.userData={vy:.01+Math.random()*.025,vr:.005+Math.random()*.02};const s=.5+Math.random()*1.1;c.scale.set(s,s,s);scene.add(c);coins.push(c);}
+ const pg=new THREE.BufferGeometry();const N=900,pos=new Float32Array(N*3);for(let i=0;i<N*3;i++)pos[i]=(Math.random()-.5)*120;pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffd97a,size:.12,transparent:true,opacity:.6}));scene.add(pts);
+ let tx=0,ty=0,tz=30;window.__scene=n=>{tx=Math.sin(n*1.3)*6;ty=Math.cos(n*.9)*3;tz=26+(n%3)*3;};window.__scene(0);
+ addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+ let mx=0,my=0;addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ (function loop(){requestAnimationFrame(loop);coins.forEach(c=>{c.position.y+=c.userData.vy;c.rotation.x+=c.userData.vr;c.rotation.z+=c.userData.vr*.6;if(c.position.y>24)c.position.y=-24;});pts.rotation.y+=.0006;
+  cam.position.x+=(tx+mx*4-cam.position.x)*.03;cam.position.y+=(ty-my*3-cam.position.y)*.03;cam.position.z+=(tz-cam.position.z)*.03;cam.lookAt(0,0,-10);R.render(scene,cam);})();
+}catch(e){console.warn('3D fallback',e)}
+</script>
+</body>
+</html>
